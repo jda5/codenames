@@ -1,0 +1,8 @@
+# RuboCop settings. Full list of rules: https://docs.rubocop.org/rubocop/cops.html
+AllCops:
+  NewCops: enable # use newly added rules, and hide the long notice about them
+  SuggestExtensions: false
+
+# Don't ask for a comment above every class. Not useful for small exercises.
+Style/Documentation:
+  Enabled: false
