@@ -6,8 +6,12 @@ module Codenames
     attr_reader :word
 
     def initialize(word)
-      @word = word
+      @word = word.downcase.chomp
       @role = nil
+    end
+
+    def equal?(other)
+      @word == other.downcase.chomp
     end
 
     def to_s
