@@ -3,20 +3,37 @@ require_relative 'roles'
 require_relative 'players'
 require_relative 'cells'
 
-class InvalidMoveError < StandardError
-end
-
-class GameOverError < StandardError
-end
+# ==========================
+# ========== TODO ==========
+# ==========================
+#
+# 1. Check how many agents a player still has left.
+# 2. If the player does not have any agents left then they don't give clues.
+# 3. If both players don't have any agents left then they have won!
+# 4. Only switch player if the other player still has agents left
 
 module Codenames
-  class GameState
+  class IllegalMoveError < StandardError
+  end
+
+  class GameOverError < StandardError
+  end
+
+  module GameStates
+    WIN = :win
+    LOSE = :lose
+    PLAYING = :playing
+  end
+
+  class Game
     FILEPATH = 'words.txt'.freeze
     WORD_COUNT = 25
 
-    attr_reader :words, :token_count, :p1, :p2, :gameover
+    attr_reader :words, :token_count, :p1, :p2, :state
 
-    def initialize
+    def initialize(p1, p2)
+      @p1 = p1
+      @p2 = p2
       reset
     end
 
@@ -28,39 +45,63 @@ module Codenames
       # reset the token count
       @token_count = token_count
 
-      # reset the Key and Players
-      p1_key, p2_key = Key.generate
-      @p1 = Player.new(p1_key)
-      @p2 = Player.new(p2_key)
+      # reset the player keys and guesses
+      @p1_key, @p2_key = Key.generate
+      @p1_guesses = []
+      @p2_guesses = []
 
       # reset the game state
-      @gameover = false
+      @state = GameStates::PLAYING
     end
 
-    def make_guess(p1_turn, card_index)
-      # check if the guess is legal
-      legal?(p1_turn, card_index)
+    def loop
+      p1_turn = true
+      while @state == GameStates::PLAYING
+        if p1_turn
+          clue_giver = @p1
+          guesser = @p2
+          guesses = @p2_guesses
+        else
+          clue_giver = @p2
+          guesser = @p1
+          guesses = @p1_guesses
+        end
 
-      # add the guess to the array of player guesses
-      if p1_turn
-        @p1.guesses.append(card_index)
-      else
-        @p2.guesses.append(card_index)
+        clue = clue_giver.give_clue
+
+        loop do
+          guess = guesser.make_guess(clue)
+          break if guess == 'end'
+
+          # check if the guess is legal
+          begin
+            cell_idx = legal?(p1_turn, guess)
+          rescue IllegalMoveError
+            # prompt the user to make another guess
+            next
+          end
+
+          # add the guess index to the array of player guesses
+          guesses.append(cell_idx)
+
+          # update the game state
+          update_state
+
+          # we also need to check if the player giving clues has finished
+          # their clue giving
+        end
       end
-
-      # check if the game is over!
-      finished?
     end
 
-    def end_turn
-      raise GameOverError 'Game is already over. Cannot end turn' if @gameover
+    # def end_turn
+    #   raise GameOverError 'Game is already over. Cannot end turn' if @state
 
-      @token_count -= 1
+    #   @token_count -= 1
 
-      return unless @token_count.zero?
+    #   return unless @token_count.zero?
 
-      @gameover = true
-    end
+    #   @state = true
+    # end
 
     def to_s
       string = ''
@@ -76,30 +117,32 @@ module Codenames
 
     private
 
-    def legal?(p1_turn, guess_index)
-      raise GameOverError, 'The game is finished' if @gameover
-      raise ArgumentError, 'Guess index must be between 0 and 24' unless guess_index.between?(0, WORD_COUNT - 1)
+    def legal?(p1_turn, word)
+      raise GameOverError, 'The game is finished' unless @state == GameStates::PLAYING
 
-      guesses = p1_turn ? @p1.guesses : @p2.guesses
-      raise InvalidMoveError, 'Player has already guessed this word' if guesses.include? guess_index
+      idx = @cells.index { |cell| cell.equal? word }
+      raise IllegalMoveError, "Guess '#{word}' is not a word on the board" if idx.nil?
 
-      return unless @cells[guess_index].role == Role::AGENT
+      guesses = p1_turn ? @p1_guesses : @p2_guesses
+      raise IllegalMoveError, 'Player has already guessed this word' if guesses.include? idx
 
-      raise InvalidMoveError, 'This word is an agent and cannot be guessed again'
+      raise IllegalMoveError, 'This word is an agent and cannot be guessed again' unless @cells[idx].role == Role::AGENT
+
+      idx
     end
 
-    def finished?
-      return @gameover if @gameover
+    def update_state
+      return @state unless @state == GameStates::PLAYING
 
       if @token_count.zero?
-        @gameover = true
-        return true
+        @state = GameStates::LOSE
+        return @state
       end
 
       # there are three overlapping agents
       agents = Set.new
 
-      [[@p2.key, @p1.guesses], [@p1.key, @p2.guesses]].each do |key, guesses|
+      [[@p2_key, @p1_guesses], [@p1_key, @p2_guesses]].each do |key, guesses|
         guesses.each do |guess|
           case key[guess]
           when Role::AGENT
@@ -107,15 +150,15 @@ module Codenames
             agents.add(guess)
           when Role::ASSASSIN
             @cells[guess].role = Role::ASSASSIN
-            @gameover = true
-            return true
+            @state = GameStates::LOSE
+            return @state
           end
         end
       end
 
       # there are 15 agents to be guessed
-      @gameover = true if agents.length == 15
-      @gameover
+      @state = GameStates::WIN if agents.length == 15
+      @state
     end
   end
 end
