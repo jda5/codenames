@@ -7,7 +7,7 @@ module Formatter
       row = ''
       (start...(start + 5)).step(1) do |i|
         text = items[i].to_s
-        row << "#{text}#{' ' * (CELL_WIDTH - text.length)}"
+        row << "#{text}#{' ' * (WIDTH - text.length)}"
       end
       string << "#{row}\n"
     end
