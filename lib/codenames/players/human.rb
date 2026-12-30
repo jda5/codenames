@@ -21,14 +21,14 @@ module Codenames
         loop do
           clue = gets.chomp.split
           if clue.length != 2
-            puts "Invalid clue. Your clue must be one word and one interger separated by a space, e.g. 'cold 3'"
+            puts "Invalid clue. Your clue must be one word and one integer separated by a space, e.g. 'cold 3'"
             next
           end
 
           begin
-            count = Interger(clue[1])
+            count = Integer(clue[1])
           rescue ArgumentError, TypeError
-            puts "Invalid clue. Your clue must be one word and one interger separated by a space, e.g. 'cold 3'"
+            puts "Invalid clue. Your clue must be one word and one integer separated by a space, e.g. 'cold 3'"
             next
           end
 
@@ -60,7 +60,7 @@ module Codenames
           return guess if guess == 'end'
 
           begin
-            legal_guess?(board, guess, prexv_guesses)
+            legal_guess?(board, guess, prev_guesses)
           rescue IllegalMoveError >> e
             puts e
             next
