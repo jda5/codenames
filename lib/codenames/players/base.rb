@@ -1,0 +1,31 @@
+module Codenames
+  module Players
+    class IllegalMoveError < StandardError
+    end
+
+    Clue = Data.define(:word, :count)
+
+    class Player
+      def give_clue(board, key)
+        # Method should return Clue
+        raise NotImplementedError, "#{self.class} must implement giving a clue"
+      end
+
+      def make_guess(board, clue, prev_guesses)
+        # Method should return a string
+        raise NotImplementedError, "#{self.class} must implement making a guess"
+      end
+
+      private
+
+      def legal_guess?(board, guess, prev_guesses)
+        idx = board.index { |cell| cell.equal? guess }
+        raise IllegalMoveError, "'#{guess}' is not a word on the board. Enter another guess." if idx.nil?
+        raise IllegalMoveError, 'You have guessed this word before. Enter another guess.' if prev_guesses.include? guess
+        raise IllegalMoveError, 'This word is already an agent. Enter another guess.' if board[idx].role == Role::AGENT
+
+        idx
+      end
+    end
+  end
+end

@@ -1,7 +1,7 @@
-require_relative 'test_helper'
+require_relative 'helper'
 
 class GameTest < Minitest::Test
-  def setup
+  def setup_game(p1_guesses, p2_guesses)
     key = Codenames::Key.new
     key.p1, key.p2 = mock_generate_key
 
@@ -9,18 +9,29 @@ class GameTest < Minitest::Test
     others = (15...25).map { |idx| "other#{idx + 1}" }
 
     @game = Codenames::Game.new(
-      p1: Codenames::TestPlayer.new(%w[agent12 end agent13 end]),
-      p2: Codenames::TestPlayer.new(%w[agent2 end agent3 end]),
+      p1: MockPlayer.new(p1_guesses),
+      p2: MockPlayer.new(p2_guesses),
       words: agents + others,
       key: key
     )
   end
 
   def test_loop
+    # ---------------------------------------- setup
+
+    p1_guesses = %w[agent12 end agent13 end]
+    p2_guesses = %w[agent2 end agent3 end]
+
+    setup_game(p1_guesses, p2_guesses)
+
     @game.token_count = 4
+
+    # ---------------------------------------- run
 
     # run the game loop
     @game.loop
+
+    # ---------------------------------------- assert
 
     # both players guessed twice
     assert_equal 0, @game.token_count
@@ -28,8 +39,8 @@ class GameTest < Minitest::Test
     # check game state
     # TODO: Change this when we update the logic
     assert_equal Codenames::GameState::LOSE, @game.state
-    assert_equal [11, 12], @game.p1_guesses
-    assert_equal [1, 2], @game.p2_guesses
+    assert_equal %w[agent12 agent13], @game.p1_guesses
+    assert_equal %w[agent2 agent3], @game.p2_guesses
 
     # check the board was updated
     num_agents = @game.board.count { |cell| cell.role == Codenames::Role::AGENT }

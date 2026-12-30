@@ -1,12 +1,9 @@
 require_relative 'key'
 require_relative 'role'
-require_relative 'player'
+require_relative 'players'
 require_relative 'cell'
 
 module Codenames
-  class IllegalMoveError < StandardError
-  end
-
   class GameOverError < StandardError
   end
 
@@ -46,12 +43,12 @@ module Codenames
           clue_giver = @p1
           key = @key.p1
           guesser = @p2
-          guesses = @p2_guesses
+          prev_guesses = @p2_guesses
         else
           clue_giver = @p2
           key = @key.p2
           guesser = @p1
-          guesses = @p1_guesses
+          prev_guesses = @p1_guesses
         end
 
         # check if the number of agents the player has left
@@ -64,25 +61,19 @@ module Codenames
         end
 
         # player gives a clue
-        clue = clue_giver.give_clue
+        clue = clue_giver.give_clue(@board, key)
 
         while agent_count.positive?
 
           # player guesses
-          guess = guesser.make_guess(clue, guesses, @board)
+          guess = guesser.make_guess(@board, clue, prev_guesses)
           break if guess == 'end'
 
-          # check if the guess is legal
-          begin
-            cell_idx = legal?(p1_turn, guess)
-          rescue IllegalMoveError => e
-            # prompt the user to make another guess
-            puts e
-            next
-          end
-
           # add the guess index to the array of player guesses
-          guesses.append(guess)
+          prev_guesses.append(guess)
+
+          # get the index of the cell corresponding to the guess
+          cell_idx = @board.index { |cell| cell.equal? guess }
 
           # check the guess against the key to see what role the square is.
           # and update the board
@@ -117,18 +108,6 @@ module Codenames
       end
     end
 
-    def to_s
-      string = ''
-      (0...25).step(5) do |start|
-        row = ''
-        (start...(start + 5)).step(1) do |i|
-          row << @board[i].format
-        end
-        string << "#{row}\n"
-      end
-      string
-    end
-
     private
 
     def count_remaining_agents(key)
@@ -142,20 +121,6 @@ module Codenames
 
     def won?
       (count_remaining_agents(@key.p1) + count_remaining_agents(@key.p2)).zero?
-    end
-
-    def legal?(p1_turn, word)
-      raise GameOverError, 'The game is finished' unless @state == GameState::PLAYING
-
-      idx = @board.index { |cell| cell.equal? word }
-      raise IllegalMoveError, "Guess '#{word}' is not a word on the board" if idx.nil?
-
-      guesses = p1_turn ? @p1_guesses : @p2_guesses
-      raise IllegalMoveError, 'Player has already guessed this word' if guesses.include? word
-
-      raise IllegalMoveError, 'This word is an agent and cannot be guessed again' if @board[idx].role == Role::AGENT
-
-      idx
     end
   end
 end

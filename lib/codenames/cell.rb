@@ -14,13 +14,8 @@ module Codenames
       @word == other.downcase.chomp
     end
 
-    def format
-      text = @role.nil? ? @word : "[#{@role}]"
-      "#{text}#{' ' * (CELL_WIDTH - text.length)}"
-    end
-
     def to_s
-      "Cell(word=#{@word} role=#{@role || 'nil'})"
+      @role.nil? ? @word : "[#{@role}]"
     end
   end
 end
