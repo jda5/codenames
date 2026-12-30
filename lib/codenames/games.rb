@@ -20,43 +20,36 @@ module Codenames
     FILEPATH = 'words.txt'.freeze
     WORD_COUNT = 25
 
-    attr_reader :words, :token_count, :p1, :p2, :state
+    attr_accessor :token_count, :key
+    attr_reader :p1, :p2, :state, :p1_guesses, :p2_guesses, :cells
 
-    def initialize(p1, p2)
-      @p1 = p1
-      @p2 = p2
-      reset
+    def self.random_words
+      File.readlines(FILEPATH, chomp: true).shuffle
     end
 
-    def reset(token_count = 9)
-      # get a new set of 25 words
-      words = File.readlines(FILEPATH, chomp: true).shuffle
-      @cells = words[...WORD_COUNT].map { |word| Cell.new(word) }
-
-      # reset the token count
+    def initialize(p1:, p2:, words: Game.random_words, key: nil, token_count: 9)
+      @p1 = p1
+      @p2 = p2
+      @cells = words.map { |word| Cell.new(word) }
+      @key = key || Key.new
       @token_count = token_count
-
-      # reset the player keys and guesses
-      @p1_key, @p2_key = Key.generate
       @p1_guesses = []
       @p2_guesses = []
-
-      # reset the game state
       @state = GameState::PLAYING
     end
 
     def loop
       p1_turn = true
-      while @state == GameState::PLAYING
 
+      while @state == GameState::PLAYING
         if p1_turn
           clue_giver = @p1
-          key = @p1_key
+          key = @key.p1
           guesser = @p2
           guesses = @p2_guesses
         else
           clue_giver = @p2
-          key = @p2_key
+          key = @key.p2
           guesser = @p1
           guesses = @p1_guesses
         end
@@ -82,8 +75,9 @@ module Codenames
           # check if the guess is legal
           begin
             cell_idx = legal?(p1_turn, guess)
-          rescue IllegalMoveError
+          rescue IllegalMoveError => e
             # prompt the user to make another guess
+            puts e
             next
           end
 
@@ -114,6 +108,7 @@ module Codenames
         @state = GameState::WIN if won?
 
         @token_count -= 1
+        p1_turn = !p1_turn
 
         # TODO: The final round is a bit different from the last! No guesses are given and both players
         # are allowed to give clues.
@@ -127,7 +122,7 @@ module Codenames
       (0...25).step(5) do |start|
         row = ''
         (start...(start + 5)).step(1) do |i|
-          row << @cells[i].to_s
+          row << @cells[i].format
         end
         string << "#{row}\n"
       end
@@ -146,7 +141,7 @@ module Codenames
     end
 
     def won?
-      (count_remaining_agents(@p1_key) + count_remaining_agents(@p2_key)).zero?
+      (count_remaining_agents(@key.p1) + count_remaining_agents(@key.p2)).zero?
     end
 
     def legal?(p1_turn, word)
@@ -158,39 +153,9 @@ module Codenames
       guesses = p1_turn ? @p1_guesses : @p2_guesses
       raise IllegalMoveError, 'Player has already guessed this word' if guesses.include? idx
 
-      raise IllegalMoveError, 'This word is an agent and cannot be guessed again' unless @cells[idx].role == Role::AGENT
+      raise IllegalMoveError, 'This word is an agent and cannot be guessed again' if @cells[idx].role == Role::AGENT
 
       idx
     end
-
-    # def update_state
-    #   return @state unless @state == GameState::PLAYING
-
-    #   if @token_count.zero?
-    #     @state = GameState::LOSE
-    #     return @state
-    #   end
-
-    #   # there are three overlapping agents
-    #   agents = Set.new
-
-    #   [[@p2_key, @p1_guesses], [@p1_key, @p2_guesses]].each do |key, guesses|
-    #     guesses.each do |guess|
-    #       case key[guess]
-    #       when Role::AGENT
-    #         @cells[guess].role = Role::AGENT
-    #         agents.add(guess)
-    #       when Role::ASSASSIN
-    #         @cells[guess].role = Role::ASSASSIN
-    #         @state = GameState::LOSE
-    #         return @state
-    #       end
-    #     end
-    #   end
-
-    #   # there are 15 agents to be guessed
-    #   @state = GameState::WIN if agents.length == 15
-    #   @state
-    # end
   end
 end

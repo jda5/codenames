@@ -2,9 +2,15 @@ require_relative 'roles'
 
 module Codenames
   class Key
-    def self.generate
-      p1 = Array.new(25, Role::BYSTANDER)
-      p2 = Array.new(25, Role::BYSTANDER)
+    attr_accessor :p1, :p2
+
+    def initialize
+      generate
+    end
+
+    def generate
+      @p1 = Array.new(25, Role::BYSTANDER)
+      @p2 = Array.new(25, Role::BYSTANDER)
 
       idxs = (0..24).to_a.shuffle
 
@@ -17,18 +23,16 @@ module Codenames
       # to an Agent, a Bystander and a shared Assassin
 
       # agent
-      p1[agents[-1]] = Role::ASSASSIN
-      p2[agents[0]] = Role::ASSASSIN
+      @p1[agents[-1]] = Role::ASSASSIN
+      @p2[agents[0]] = Role::ASSASSIN
 
       # shared
-      p1[idxs[15]] = Role::ASSASSIN
-      p2[idxs[15]] = Role::ASSASSIN
+      @p1[idxs[15]] = Role::ASSASSIN
+      @p2[idxs[15]] = Role::ASSASSIN
 
       # bystander
-      p1[idxs[16]] = Role::ASSASSIN
-      p2[idxs[17]] = Role::ASSASSIN
-
-      [p1, p2]
+      @p1[idxs[16]] = Role::ASSASSIN
+      @p2[idxs[17]] = Role::ASSASSIN
     end
   end
 end

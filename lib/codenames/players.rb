@@ -34,4 +34,24 @@ module Codenames
   class AgentPlayer < Player
     # Implement LLM player
   end
+
+  class TestPlayer < Player
+    attr_reader :guess_idx
+
+    def initialize(guesses = nil)
+      super()
+      @guesses = guesses || []
+      @guess_idx = 0
+    end
+
+    def give_clue
+      Codenames::Clue.new(word: 'test', count: 3)
+    end
+
+    def make_guess(_clue)
+      guess = @guesses[@guess_idx]
+      @guess_idx += 1
+      guess
+    end
+  end
 end
