@@ -1,7 +1,5 @@
 module Codenames
   class Cell
-    CELL_WIDTH = 16
-
     attr_accessor :role
     attr_reader :word
 
