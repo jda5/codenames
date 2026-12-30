@@ -1,4 +1,4 @@
-require_relative 'roles'
+require_relative 'role'
 
 module Codenames
   class Key

@@ -1,7 +1,7 @@
-require_relative 'keys'
-require_relative 'roles'
-require_relative 'players'
-require_relative 'cells'
+require_relative 'key'
+require_relative 'role'
+require_relative 'player'
+require_relative 'cell'
 
 module Codenames
   class IllegalMoveError < StandardError

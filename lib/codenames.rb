@@ -1,1 +1,1 @@
-require_relative 'codenames/games'
+require_relative 'codenames/game'
