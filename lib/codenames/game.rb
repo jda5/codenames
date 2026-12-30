@@ -4,9 +4,6 @@ require_relative 'players'
 require_relative 'cell'
 
 module Codenames
-  class GameOverError < StandardError
-  end
-
   module GameState
     WIN = :win
     LOSE = :lose
@@ -14,14 +11,13 @@ module Codenames
   end
 
   class Game
-    FILEPATH = 'words.txt'.freeze
     WORD_COUNT = 25
 
     attr_accessor :token_count, :key
     attr_reader :p1, :p2, :state, :p1_guesses, :p2_guesses, :board
 
     def self.random_words
-      File.readlines(FILEPATH, chomp: true).shuffle
+      File.readlines(File.join(__dir__, 'words.txt'), chomp: true).shuffle
     end
 
     def initialize(p1:, p2:, words: Game.random_words, key: nil, token_count: 9)
