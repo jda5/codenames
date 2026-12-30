@@ -3,15 +3,6 @@ require_relative 'roles'
 require_relative 'players'
 require_relative 'cells'
 
-# ==========================
-# ========== TODO ==========
-# ==========================
-#
-# 1. Check how many agents a player still has left.
-# 2. If the player does not have any agents left then they don't give clues.
-# 3. If both players don't have any agents left then they have won!
-# 4. Only switch player if the other player still has agents left
-
 module Codenames
   class IllegalMoveError < StandardError
   end
@@ -19,7 +10,7 @@ module Codenames
   class GameOverError < StandardError
   end
 
-  module GameStates
+  module GameState
     WIN = :win
     LOSE = :lose
     PLAYING = :playing
@@ -51,25 +42,40 @@ module Codenames
       @p2_guesses = []
 
       # reset the game state
-      @state = GameStates::PLAYING
+      @state = GameState::PLAYING
     end
 
     def loop
       p1_turn = true
-      while @state == GameStates::PLAYING
+      while @state == GameState::PLAYING
+
         if p1_turn
           clue_giver = @p1
+          key = @p1_key
           guesser = @p2
           guesses = @p2_guesses
         else
           clue_giver = @p2
+          key = @p2_key
           guesser = @p1
           guesses = @p1_guesses
         end
 
+        # check if the number of agents the player has left
+        agent_count = count_remaining_agents(key)
+        if agent_count.zero?
+          # if the player has no more agents to guess then switch player
+          # without taking another token
+          p1_turn = !p1_turn
+          next
+        end
+
+        # player gives a clue
         clue = clue_giver.give_clue
 
-        loop do
+        while agent_count.positive?
+
+          # player guesses
           guess = guesser.make_guess(clue)
           break if guess == 'end'
 
@@ -84,24 +90,37 @@ module Codenames
           # add the guess index to the array of player guesses
           guesses.append(cell_idx)
 
-          # update the game state
-          update_state
+          # check the guess against the key to see what role the square is.
+          # and update the board
+          role = key[cell_idx]
+          case role
+          when Role::AGENT
+            # guess was correct! player is allowd to continue guessing
+            @cells[cell_idx].role = Role::AGENT
+          when Role::BYSTANDER
+            # guess was incorrect. turn ends.
+            break
+          when Role::ASSASSIN
+            # guess was incorrect. game ends.
+            @cells[cell_idx].role = Role::ASSASSIN
+            @state = GameState::LOSE
+            break
+          end
 
-          # we also need to check if the player giving clues has finished
-          # their clue giving
+          # recalculate the number of agents the player has left
+          agent_count = count_remaining_agents(key)
         end
+
+        @state = GameState::WIN if won?
+
+        @token_count -= 1
+
+        # TODO: The final round is a bit different from the last! No guesses are given and both players
+        # are allowed to give clues.
+        @state = GameState::LOSE if @token_count.zero? && (@state == GameState::PLAYING)
+
       end
     end
-
-    # def end_turn
-    #   raise GameOverError 'Game is already over. Cannot end turn' if @state
-
-    #   @token_count -= 1
-
-    #   return unless @token_count.zero?
-
-    #   @state = true
-    # end
 
     def to_s
       string = ''
@@ -117,8 +136,21 @@ module Codenames
 
     private
 
+    def count_remaining_agents(key)
+      # each player has 9 agents in their key card
+      agent_count = 9
+      key.each_with_index do |role, i|
+        agent_count -= 1 if role == @cells[i].role
+      end
+      agent_count
+    end
+
+    def won?
+      (count_remaining_agents(@p1_key) + count_remaining_agents(@p2_key)).zero?
+    end
+
     def legal?(p1_turn, word)
-      raise GameOverError, 'The game is finished' unless @state == GameStates::PLAYING
+      raise GameOverError, 'The game is finished' unless @state == GameState::PLAYING
 
       idx = @cells.index { |cell| cell.equal? word }
       raise IllegalMoveError, "Guess '#{word}' is not a word on the board" if idx.nil?
@@ -131,34 +163,34 @@ module Codenames
       idx
     end
 
-    def update_state
-      return @state unless @state == GameStates::PLAYING
+    # def update_state
+    #   return @state unless @state == GameState::PLAYING
 
-      if @token_count.zero?
-        @state = GameStates::LOSE
-        return @state
-      end
+    #   if @token_count.zero?
+    #     @state = GameState::LOSE
+    #     return @state
+    #   end
 
-      # there are three overlapping agents
-      agents = Set.new
+    #   # there are three overlapping agents
+    #   agents = Set.new
 
-      [[@p2_key, @p1_guesses], [@p1_key, @p2_guesses]].each do |key, guesses|
-        guesses.each do |guess|
-          case key[guess]
-          when Role::AGENT
-            @cells[guess].role = Role::AGENT
-            agents.add(guess)
-          when Role::ASSASSIN
-            @cells[guess].role = Role::ASSASSIN
-            @state = GameStates::LOSE
-            return @state
-          end
-        end
-      end
+    #   [[@p2_key, @p1_guesses], [@p1_key, @p2_guesses]].each do |key, guesses|
+    #     guesses.each do |guess|
+    #       case key[guess]
+    #       when Role::AGENT
+    #         @cells[guess].role = Role::AGENT
+    #         agents.add(guess)
+    #       when Role::ASSASSIN
+    #         @cells[guess].role = Role::ASSASSIN
+    #         @state = GameState::LOSE
+    #         return @state
+    #       end
+    #     end
+    #   end
 
-      # there are 15 agents to be guessed
-      @state = GameStates::WIN if agents.length == 15
-      @state
-    end
+    #   # there are 15 agents to be guessed
+    #   @state = GameState::WIN if agents.length == 15
+    #   @state
+    # end
   end
 end
