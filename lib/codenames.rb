@@ -1,1 +1,6 @@
+require_relative 'codenames/cell'
+require_relative 'codenames/formatter'
 require_relative 'codenames/game'
+require_relative 'codenames/key'
+require_relative 'codenames/players'
+require_relative 'codenames/role'
