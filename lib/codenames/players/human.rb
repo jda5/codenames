@@ -61,7 +61,7 @@ module Codenames
 
           begin
             legal_guess?(board, guess, prev_guesses)
-          rescue IllegalMoveError >> e
+          rescue IllegalMoveError => e
             puts e
             next
           end
