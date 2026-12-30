@@ -31,8 +31,8 @@ class GameTest < Minitest::Test
     assert_equal [11, 12], @game.p1_guesses
     assert_equal [1, 2], @game.p2_guesses
 
-    # check the cells were updated
-    num_agents = @game.cells.count { |cell| cell.role == Codenames::Role::AGENT }
+    # check the board was updated
+    num_agents = @game.board.count { |cell| cell.role == Codenames::Role::AGENT }
     assert_equal 4, num_agents
   end
 

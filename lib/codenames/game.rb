@@ -21,7 +21,7 @@ module Codenames
     WORD_COUNT = 25
 
     attr_accessor :token_count, :key
-    attr_reader :p1, :p2, :state, :p1_guesses, :p2_guesses, :cells
+    attr_reader :p1, :p2, :state, :p1_guesses, :p2_guesses, :board
 
     def self.random_words
       File.readlines(FILEPATH, chomp: true).shuffle
@@ -30,7 +30,7 @@ module Codenames
     def initialize(p1:, p2:, words: Game.random_words, key: nil, token_count: 9)
       @p1 = p1
       @p2 = p2
-      @cells = words.map { |word| Cell.new(word) }
+      @board = words.map { |word| Cell.new(word) }
       @key = key || Key.new
       @token_count = token_count
       @p1_guesses = []
@@ -69,7 +69,7 @@ module Codenames
         while agent_count.positive?
 
           # player guesses
-          guess = guesser.make_guess(clue)
+          guess = guesser.make_guess(clue, guesses, @board)
           break if guess == 'end'
 
           # check if the guess is legal
@@ -82,7 +82,7 @@ module Codenames
           end
 
           # add the guess index to the array of player guesses
-          guesses.append(cell_idx)
+          guesses.append(guess)
 
           # check the guess against the key to see what role the square is.
           # and update the board
@@ -90,13 +90,13 @@ module Codenames
           case role
           when Role::AGENT
             # guess was correct! player is allowd to continue guessing
-            @cells[cell_idx].role = Role::AGENT
+            @board[cell_idx].role = Role::AGENT
           when Role::BYSTANDER
             # guess was incorrect. turn ends.
             break
           when Role::ASSASSIN
             # guess was incorrect. game ends.
-            @cells[cell_idx].role = Role::ASSASSIN
+            @board[cell_idx].role = Role::ASSASSIN
             @state = GameState::LOSE
             break
           end
@@ -122,7 +122,7 @@ module Codenames
       (0...25).step(5) do |start|
         row = ''
         (start...(start + 5)).step(1) do |i|
-          row << @cells[i].format
+          row << @board[i].format
         end
         string << "#{row}\n"
       end
@@ -135,7 +135,7 @@ module Codenames
       # each player has 9 agents in their key card
       agent_count = 9
       key.each_with_index do |role, i|
-        agent_count -= 1 if role == @cells[i].role
+        agent_count -= 1 if role == @board[i].role
       end
       agent_count
     end
@@ -147,13 +147,13 @@ module Codenames
     def legal?(p1_turn, word)
       raise GameOverError, 'The game is finished' unless @state == GameState::PLAYING
 
-      idx = @cells.index { |cell| cell.equal? word }
+      idx = @board.index { |cell| cell.equal? word }
       raise IllegalMoveError, "Guess '#{word}' is not a word on the board" if idx.nil?
 
       guesses = p1_turn ? @p1_guesses : @p2_guesses
-      raise IllegalMoveError, 'Player has already guessed this word' if guesses.include? idx
+      raise IllegalMoveError, 'Player has already guessed this word' if guesses.include? word
 
-      raise IllegalMoveError, 'This word is an agent and cannot be guessed again' if @cells[idx].role == Role::AGENT
+      raise IllegalMoveError, 'This word is an agent and cannot be guessed again' if @board[idx].role == Role::AGENT
 
       idx
     end
