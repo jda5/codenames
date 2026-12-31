@@ -33,8 +33,8 @@ class GameTest < Minitest::Test
 
     # ---------------------------------------- assert
 
-    # both players guessed twice
-    assert_equal(7, @game.token_count)
+    # players spent one token (winning doesn't spend a token)
+    assert_equal(8, @game.token_count)
 
     # check game state
     assert_equal(Codenames::GameState::WIN, @game.state)
@@ -67,8 +67,8 @@ class GameTest < Minitest::Test
     # check game state
     assert_equal(Codenames::GameState::WIN, @game.state)
 
-    # player two guesses once and player one guesses 6 times (9 - (6+1))
-    assert_equal(2, @game.token_count)
+    # player two guesses once and player one guesses 5 times (9 - (5+1))
+    assert_equal(3, @game.token_count)
   end
 
   def test_players_run_out_of_tokens_and_lose
@@ -152,8 +152,8 @@ class GameTest < Minitest::Test
     assert_equal(Codenames::GameState::LOSE, @game.state)
 
     # p1 only made 3 guesses and p2 4 guesses
-    assert_queal(2, @game.p1.guess_idx)
-    assert_queal(3, @game.p2.guess_idx)
+    assert_equal(3, @game.p1.guess_idx)
+    assert_equal(4, @game.p2.guess_idx)
 
     # players only spend 2 tokens
     assert_equal(7, @game.token_count)
@@ -183,7 +183,7 @@ class GameTest < Minitest::Test
     assert_equal(Codenames::GameState::LOSE, @game.state)
 
     # players only spend one token
-    assert_equal(1, @game.token_count)
+    assert_equal(2, @game.token_count)
   end
 
   private

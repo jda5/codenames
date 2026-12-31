@@ -101,12 +101,10 @@ module Codenames
         # The pther player needs to have a chance of completing their set (sudden death)
         next if agent_count.zero? && @token_count.zero?
 
-        @token_count -= 1
-
-        # TODO: The final round is a bit different from the last! No guesses are given and both players
-        # are allowed to give clues.
-        @state = GameState::LOSE if @token_count.negative? && (@state == GameState::PLAYING)
-
+        if @state == GameState::PLAYING
+          @token_count -= 1
+          @state = GameState::LOSE if @token_count.negative?
+        end
       end
     end
 
