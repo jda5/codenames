@@ -151,10 +151,39 @@ class GameTest < Minitest::Test
     # check game state
     assert_equal(Codenames::GameState::LOSE, @game.state)
 
+    # p1 only made 3 guesses and p2 4 guesses
     assert_queal(2, @game.p1.guess_idx)
+    assert_queal(3, @game.p2.guess_idx)
 
-    # players only spend two tokens
+    # players only spend 2 tokens
     assert_equal(7, @game.token_count)
+  end
+
+  def test_player_lands_on_assassin_on_the_final_turn
+    # ---------------------------------------- setup
+
+    p1_guesses = (10..15).map { |i| "agent#{i}" }
+    p2_guesses = (1..9).map { |i| "agent#{i}" }
+
+    # p1 guesses an assassin on the final go with one agent left
+    p1_guesses[-1] = 'other16'
+
+    setup_game(p1_guesses, p2_guesses)
+
+    @game.token_count = 3
+
+    # ---------------------------------------- run
+
+    # run the game loop
+    @game.loop
+
+    # ---------------------------------------- assert
+
+    # check game state
+    assert_equal(Codenames::GameState::LOSE, @game.state)
+
+    # players only spend one token
+    assert_equal(1, @game.token_count)
   end
 
   private

@@ -11,8 +11,6 @@ module Codenames
   end
 
   class Game
-    WORD_COUNT = 25
-
     attr_accessor :token_count, :key
     attr_reader :p1, :p2, :state, :p1_guesses, :p2_guesses, :board
 
