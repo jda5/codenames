@@ -47,6 +47,84 @@ class GameTest < Minitest::Test
     assert_equal 4, num_agents
   end
 
+  def test_win_game_both_players_clear_agents
+    # ---------------------------------------- setup
+
+    p1_guesses = (10..15).map { |i| "agent#{i}" }
+    p2_guesses = (1..9).map { |i| "agent#{i}" }
+
+    setup_game(p1_guesses, p2_guesses)
+
+    @game.token_count = 9
+
+    # ---------------------------------------- run
+
+    # run the game loop
+    @game.loop
+
+    # ---------------------------------------- assert
+
+    # both players guessed twice
+    assert_equal 7, @game.token_count
+
+    # check game state
+    assert_equal Codenames::GameState::WIN, @game.state
+
+    # check the board was updated
+    num_agents = @game.board.count { |cell| cell.role == Codenames::Role::AGENT }
+    assert_equal 15, num_agents
+  end
+
+  def test_player_does_not_make_further_guesses_after_clearning_agents
+    # ---------------------------------------- setup
+
+    p1_guesses = (10..15).map { |i| ["agent#{i}", 'end'] }.flatten
+    p2_guesses = (1..9).map { |i| "agent#{i}" }
+    p2_guesses << 'end'
+
+    setup_game(p1_guesses, p2_guesses)
+
+    @game.token_count = 9
+
+    # ---------------------------------------- run
+
+    # run the game loop
+    @game.loop
+
+    # ---------------------------------------- assert
+
+    # check game state
+    assert_equal Codenames::GameState::WIN, @game.state
+
+    # player two guesses once and player one guesses 6 times (9 - (6+1))
+    assert_equal 2, @game.token_count
+  end
+
+  def test_players_run_out_of_tokens_and_lose
+    # ---------------------------------------- setup
+
+    p1_guesses = (10..15).map { |i| ["agent#{i}", 'end'] }.flatten
+    p2_guesses = (1..9).map { |i| ["agent#{i}", 'end'] }.flatten
+
+    setup_game(p1_guesses, p2_guesses)
+
+    @game.token_count = 9
+
+    # ---------------------------------------- run
+
+    # run the game loop
+    @game.loop
+
+    # ---------------------------------------- assert
+
+    # check game state
+    assert_equal Codenames::GameState::LOSE, @game.state
+
+    # no more tokens left
+    # TODO: Update this logic
+    assert_equal 0, @game.token_count
+  end
+
   private
 
   def mock_generate_key
