@@ -116,7 +116,7 @@ module Codenames
       # each player has 9 agents in their key card
       agent_count = 9
       key.each_with_index do |role, i|
-        agent_count -= 1 if role == @board[i].role
+        agent_count -= 1 if role == @board[i].role && role == Role::AGENT
       end
       agent_count
     end
