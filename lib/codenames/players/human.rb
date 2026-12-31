@@ -57,7 +57,6 @@ module Codenames
 
         loop do
           guess = gets.chomp
-          return guess if guess == 'end'
 
           begin
             legal_guess?(board, guess, prev_guesses)

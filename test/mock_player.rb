@@ -16,6 +16,9 @@ class MockPlayer < Codenames::Players::Player
   def make_guess(board, clue, prev_guesses)
     guess = @guesses[@guess_idx]
     @guess_idx += 1
+
+    legal_guess?(board, guess, prev_guesses)
+
     guess
   end
 end
