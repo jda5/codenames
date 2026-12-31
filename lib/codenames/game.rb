@@ -17,7 +17,7 @@ module Codenames
     attr_reader :p1, :p2, :state, :p1_guesses, :p2_guesses, :board
 
     def self.random_words
-      File.readlines(File.join(__dir__, 'words.txt'), chomp: true).shuffle
+      File.readlines(File.join(__dir__, 'words.txt'), chomp: true).sample(25)
     end
 
     def initialize(p1:, p2:, words: Game.random_words, key: nil, token_count: 9)
