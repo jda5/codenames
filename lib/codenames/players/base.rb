@@ -3,7 +3,11 @@ module Codenames
     class IllegalMoveError < StandardError
     end
 
-    Clue = Data.define(:word, :count)
+    Clue = Data.define(:word, :count) do
+      def to_s
+        "'#{word}' #{count}"
+      end
+    end
 
     class Player
       def give_clue(board, key)

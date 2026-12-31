@@ -16,38 +16,7 @@ class GameTest < Minitest::Test
     )
   end
 
-  def test_loop
-    # ---------------------------------------- setup
-
-    p1_guesses = %w[agent12 end agent13 end]
-    p2_guesses = %w[agent2 end agent3 end]
-
-    setup_game(p1_guesses, p2_guesses)
-
-    @game.token_count = 4
-
-    # ---------------------------------------- run
-
-    # run the game loop
-    @game.loop
-
-    # ---------------------------------------- assert
-
-    # both players guessed twice
-    assert_equal 0, @game.token_count
-
-    # check game state
-    # TODO: Change this when we update the logic
-    assert_equal Codenames::GameState::LOSE, @game.state
-    assert_equal %w[agent12 agent13], @game.p1_guesses
-    assert_equal %w[agent2 agent3], @game.p2_guesses
-
-    # check the board was updated
-    num_agents = @game.board.count { |cell| cell.role == Codenames::Role::AGENT }
-    assert_equal 4, num_agents
-  end
-
-  def test_win_game_both_players_clear_agents
+  def test_players_clear_agents_and_win
     # ---------------------------------------- setup
 
     p1_guesses = (10..15).map { |i| "agent#{i}" }
@@ -65,14 +34,16 @@ class GameTest < Minitest::Test
     # ---------------------------------------- assert
 
     # both players guessed twice
-    assert_equal 7, @game.token_count
+    assert_equal(7, @game.token_count)
 
     # check game state
-    assert_equal Codenames::GameState::WIN, @game.state
+    assert_equal(Codenames::GameState::WIN, @game.state)
+    assert_equal(p1_guesses, @game.p1_guesses)
+    assert_equal(p2_guesses, @game.p2_guesses)
 
     # check the board was updated
     num_agents = @game.board.count { |cell| cell.role == Codenames::Role::AGENT }
-    assert_equal 15, num_agents
+    assert_equal(15, num_agents)
   end
 
   def test_player_does_not_make_further_guesses_after_clearning_agents
@@ -94,10 +65,10 @@ class GameTest < Minitest::Test
     # ---------------------------------------- assert
 
     # check game state
-    assert_equal Codenames::GameState::WIN, @game.state
+    assert_equal(Codenames::GameState::WIN, @game.state)
 
     # player two guesses once and player one guesses 6 times (9 - (6+1))
-    assert_equal 2, @game.token_count
+    assert_equal(2, @game.token_count)
   end
 
   def test_players_run_out_of_tokens_and_lose
@@ -120,9 +91,70 @@ class GameTest < Minitest::Test
     # check game state
     assert_equal Codenames::GameState::LOSE, @game.state
 
-    # no more tokens left
-    # TODO: Update this logic
-    assert_equal 0, @game.token_count
+    # negative tokens
+    assert_equal(-1, @game.token_count)
+  end
+
+  def test_players_finish_game_on_sudden_death
+    # ---------------------------------------- setup
+
+    p1_guesses = (10..15).map { |i| "agent#{i}" }
+    p2_guesses = (1..9).map { |i| "agent#{i}" }
+
+    # p2 ends their go after guess 4 then p1 ends their go after guess 2
+    # this leaves no further guesses and the players both need to clear
+    # the agents without mistakes
+    p1_guesses.insert(2, 'end')
+    p2_guesses.insert(4, 'end')
+
+    setup_game(p1_guesses, p2_guesses)
+
+    @game.token_count = 2
+
+    # ---------------------------------------- run
+
+    # run the game loop
+    @game.loop
+
+    # ---------------------------------------- assert
+
+    # check game state
+    assert_equal Codenames::GameState::WIN, @game.state
+
+    # game ends on 0 tokens!
+    assert_equal(0, @game.token_count)
+  end
+
+  def test_player_guesses_assassin_and_the_game_ends
+    # ---------------------------------------- setup
+
+    p1_guesses = (10..15).map { |i| "agent#{i}" }
+    p2_guesses = (1..9).map { |i| "agent#{i}" }
+
+    # p1 and p2 initially guess two agents each, then
+    # p2 guesses an assassin
+    p2_guesses.insert(2, 'end')
+    p1_guesses.insert(2, 'end')
+    p2_guesses.insert(3, 'other16')
+
+    setup_game(p1_guesses, p2_guesses)
+
+    @game.token_count = 9
+
+    # ---------------------------------------- run
+
+    # run the game loop
+    @game.loop
+
+    # ---------------------------------------- assert
+
+    # check game state
+    assert_equal(Codenames::GameState::LOSE, @game.state)
+
+    assert_queal(2, @game.p1.guess_idx)
+
+    # players only spend two tokens
+    assert_equal(7, @game.token_count)
   end
 
   private

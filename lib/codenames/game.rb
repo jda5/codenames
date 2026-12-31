@@ -57,7 +57,11 @@ module Codenames
         end
 
         # player gives a clue
-        clue = clue_giver.give_clue(@board, key)
+        clue = if @token_count.positive?
+                 clue_giver.give_clue(@board, key)
+               else
+                 'Sudden death: all time tokens are gone. You are not given any more clues.'
+               end
 
         while agent_count.positive?
 
@@ -93,13 +97,17 @@ module Codenames
         end
 
         @state = GameState::WIN if won?
+        p1_turn = !p1_turn
+
+        # Do not drop a token if the count is zero and the number of remaining agents are zero
+        # The pther player needs to have a chance of completing their set (sudden death)
+        next if agent_count.zero? && @token_count.zero?
 
         @token_count -= 1
-        p1_turn = !p1_turn
 
         # TODO: The final round is a bit different from the last! No guesses are given and both players
         # are allowed to give clues.
-        @state = GameState::LOSE if @token_count.zero? && (@state == GameState::PLAYING)
+        @state = GameState::LOSE if @token_count.negative? && (@state == GameState::PLAYING)
 
       end
     end

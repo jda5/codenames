@@ -50,7 +50,7 @@ module Codenames
 
           Your clue is:
 
-          '#{clue.word}' #{clue.count}
+          '#{clue}
 
           Enter your guess. It must be one of the words on the Board, or type 'end' to end your go and take a Timer Token.
         TEXT
