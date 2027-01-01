@@ -71,7 +71,7 @@ module Codenames
           prev_guesses.append(guess)
 
           # get the index of the cell corresponding to the guess
-          cell_idx = @board.index { |cell| cell.equal? guess }
+          cell_idx = @board.index { |cell| cell.matches? guess }
 
           # check the guess against the key to see what role the square is.
           # and update the board

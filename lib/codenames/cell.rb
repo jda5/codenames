@@ -8,8 +8,8 @@ module Codenames
       @role = nil
     end
 
-    def equal?(other)
-      @word == other.downcase.chomp
+    def matches?(cell)
+      @word == cell.downcase.chomp
     end
 
     def to_s
