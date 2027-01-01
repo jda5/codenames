@@ -15,8 +15,10 @@ module Codenames
           config.openai_api_key = ENV.fetch('OPENAI_API_KEY')
         end
 
+        instructions = File.read(File.join(__dir__, 'instructions.txt'), chomp: true)
+
         @chat = RubyLLM.chat(model: 'gpt-6.2-sol').with_thinking(effort: :high)
-        @chat.with_instructions(RubyLLM.render_prompt('instructions.txt'))
+        @chat.with_instructions(instructions)
       end
 
       def give_clue(board, key)
@@ -24,7 +26,7 @@ module Codenames
         message = format_clue_message("It's your turn to give a clue.", board, key)
 
         loop do
-          response = chat.with_schema(Players::ClueSchema).ask message
+          response = @chat.with_schema(Players::ClueSchema).ask message
           parsed = response.parsed
 
           clue = parsed['word']
@@ -50,8 +52,13 @@ module Codenames
       def make_guess(board, clue, prev_guesses)
         message = format_guess_message("It's your turn to guess!", board, prev_guesses, clue)
 
+        # Remove the schema for free-form responses
+        @chat.with_schema(nil)
+
         loop do
-          guess = chat.ask message
+          response = @chat.ask message
+          guess = response.content
+          puts "Agent guessed: #{guess}"
 
           begin
             validate_guess!(board, guess, prev_guesses)
