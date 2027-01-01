@@ -32,6 +32,11 @@ module Codenames
             next
           end
 
+          if count.negative?
+            puts 'Invalid clue. The number of words the clue relates to must be zero or greater'
+            next
+          end
+
           return Codenames::Players::Clue.new(word: clue[0], count: count)
         end
       end
@@ -56,7 +61,7 @@ module Codenames
         TEXT
 
         loop do
-          guess = gets.chomp
+          guess = gets.chomp.lower
 
           begin
             validate_guess!(board, guess, prev_guesses)

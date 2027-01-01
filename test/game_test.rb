@@ -1,7 +1,7 @@
 require_relative 'helper'
 
 class GameTest < Minitest::Test
-  def setup_game(p1_guesses, p2_guesses)
+  def setup_game(p1_guesses, p2_guesses, token_count: 9)
     key = Codenames::Key.new
     key.p1, key.p2 = mock_generate_key
 
@@ -12,7 +12,8 @@ class GameTest < Minitest::Test
       p1: MockPlayer.new(p1_guesses),
       p2: MockPlayer.new(p2_guesses),
       words: agents + others,
-      key: key
+      key: key,
+      token_count: token_count
     )
   end
 
@@ -23,8 +24,6 @@ class GameTest < Minitest::Test
     p2_guesses = (1..9).map { |i| "agent#{i}" }
 
     setup_game(p1_guesses, p2_guesses)
-
-    @game.token_count = 9
 
     # ---------------------------------------- run
 
@@ -55,8 +54,6 @@ class GameTest < Minitest::Test
 
     setup_game(p1_guesses, p2_guesses)
 
-    @game.token_count = 9
-
     # ---------------------------------------- run
 
     # run the game loop
@@ -78,8 +75,6 @@ class GameTest < Minitest::Test
     p2_guesses = (1..9).map { |i| ["agent#{i}", 'end'] }.flatten
 
     setup_game(p1_guesses, p2_guesses)
-
-    @game.token_count = 9
 
     # ---------------------------------------- run
 
@@ -107,9 +102,7 @@ class GameTest < Minitest::Test
     p1_guesses.insert(2, 'end')
     p2_guesses.insert(4, 'end')
 
-    setup_game(p1_guesses, p2_guesses)
-
-    @game.token_count = 2
+    setup_game(p1_guesses, p2_guesses, token_count: 2)
 
     # ---------------------------------------- run
 
@@ -139,8 +132,6 @@ class GameTest < Minitest::Test
 
     setup_game(p1_guesses, p2_guesses)
 
-    @game.token_count = 9
-
     # ---------------------------------------- run
 
     # run the game loop
@@ -168,9 +159,7 @@ class GameTest < Minitest::Test
     # p1 guesses an assassin on the final go with one agent left
     p1_guesses[-1] = 'other16'
 
-    setup_game(p1_guesses, p2_guesses)
-
-    @game.token_count = 3
+    setup_game(p1_guesses, p2_guesses, token_count: 3)
 
     # ---------------------------------------- run
 

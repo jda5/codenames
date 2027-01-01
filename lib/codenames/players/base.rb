@@ -23,9 +23,8 @@ module Codenames
       private
 
       def validate_guess!(board, guess, prev_guesses)
-        return if guess == 'end'
-
         raise ArgumentError, "Guess is of type #{guess.class}" unless guess.is_a? String
+        return if guess == 'end'
 
         idx = board.index { |cell| cell.matches? guess }
         raise IllegalMoveError, "'#{guess}' is not a word on the board. Enter another guess." if idx.nil?

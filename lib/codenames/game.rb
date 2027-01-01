@@ -11,8 +11,7 @@ module Codenames
   end
 
   class Game
-    attr_accessor :token_count, :key
-    attr_reader :p1, :p2, :state, :p1_guesses, :p2_guesses, :board
+    attr_reader :p1, :p2, :state, :p1_guesses, :p2_guesses, :board, :token_count
 
     def self.random_words
       File.readlines(File.join(__dir__, 'words.txt'), chomp: true).sample(25)
