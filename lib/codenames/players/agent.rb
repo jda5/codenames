@@ -21,9 +21,9 @@ module Codenames
         @chat.with_instructions(instructions)
       end
 
-      def give_clue(board, key)
+      def give_clue(board, key, token_count)
         # Method should return Clue
-        message = format_clue_message("It's your turn to give a clue.", board, key)
+        message = format_clue_message("It's your turn to give a clue.", board, key, token_count)
 
         loop do
           response = @chat.with_schema(Players::ClueSchema).ask message
@@ -32,7 +32,9 @@ module Codenames
           clue = parsed['word']
           if clue.split.length != 1
             puts "Invalid clue: '#{clue}'"
-            message = format_clue_message('Invalid clue. Your clue must be one word. Please try again.', board, key)
+            message = format_clue_message(
+              'Invalid clue. Your clue must be one word. Please try again.', board, key, token_count
+            )
             next
           end
 
@@ -40,7 +42,8 @@ module Codenames
           if count.negative?
             puts "Invalid count: #{count}"
             message = format_clue_message(
-              'Invalid clue. The number of words the clue relates to must be zero or greater. Please try again.', board, key
+              'Invalid clue. The number of words the clue relates to must be zero or greater. Please try again.',
+              board, key, token_count
             )
             next
           end
@@ -49,8 +52,8 @@ module Codenames
         end
       end
 
-      def make_guess(board, clue, prev_guesses)
-        message = format_guess_message("It's your turn to guess!", board, prev_guesses, clue)
+      def make_guess(board, clue, prev_guesses, token_count)
+        message = format_guess_message("It's your turn to guess!", board, prev_guesses, clue, token_count)
 
         # Remove the schema for free-form responses
         @chat.with_schema(nil)
@@ -63,7 +66,7 @@ module Codenames
           begin
             validate_guess!(board, guess, prev_guesses)
           rescue IllegalMoveError => e
-            message = format_guess_message(e.to_s, board, prev_guesses, clue)
+            message = format_guess_message(e.to_s, board, prev_guesses, clue, token_count)
             next
           end
 
@@ -73,9 +76,11 @@ module Codenames
 
       private
 
-      def format_clue_message(message, board, key)
+      def format_clue_message(message, board, key, token_count)
         <<~TEXT
           #{message}
+
+          Remaining tokens: #{token_count}
 
           Board:
 
@@ -89,9 +94,11 @@ module Codenames
         TEXT
       end
 
-      def format_guess_message(message, board, prev_guesses, clue)
+      def format_guess_message(message, board, prev_guesses, clue, token_count)
         <<~TEXT
           #{message}
+
+          Remaining tokens: #{token_count}
 
           Board:
 

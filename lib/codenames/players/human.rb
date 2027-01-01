@@ -3,10 +3,12 @@ require_relative 'base'
 module Codenames
   module Players
     class HumanPlayer < Player
-      def give_clue(board, key)
+      def give_clue(board, key, token_count)
         system 'clear'
         puts <<~TEXT
           It's your turn to give a clue.
+
+          Remaining tokens: #{token_count}
 
           Board:
 
@@ -42,10 +44,12 @@ module Codenames
         end
       end
 
-      def make_guess(board, clue, prev_guesses)
+      def make_guess(board, clue, prev_guesses, token_count)
         system 'clear'
         puts <<~TEXT
           It's your turn to guess!
+
+          Remaining tokens: #{token_count}
 
           Board:
 

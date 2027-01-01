@@ -10,12 +10,12 @@ module Codenames
     end
 
     class Player
-      def give_clue(board, key)
+      def give_clue(board, key, token_count)
         # Method should return Clue
         raise NotImplementedError, "#{self.class} must implement giving a clue"
       end
 
-      def make_guess(board, clue, prev_guesses)
+      def make_guess(board, clue, prev_guesses, token_count)
         # Method should return a string
         raise NotImplementedError, "#{self.class} must implement making a guess"
       end

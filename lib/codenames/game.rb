@@ -55,7 +55,7 @@ module Codenames
 
         # player gives a clue
         clue = if @token_count.positive?
-                 clue_giver.give_clue(@board, key)
+                 clue_giver.give_clue(@board, key, @token_count)
                else
                  'Sudden death: all time tokens are gone. You are not given any more clues.'
                end
@@ -63,7 +63,7 @@ module Codenames
         while agent_count.positive?
 
           # player guesses
-          guess = guesser.make_guess(@board, clue, prev_guesses)
+          guess = guesser.make_guess(@board, clue, prev_guesses, @token_count)
           break if guess == 'end'
 
           # add the guess index to the array of player guesses

@@ -9,11 +9,11 @@ class MockPlayer < Codenames::Players::Player
     @guess_idx = 0
   end
 
-  def give_clue(board, key)
+  def give_clue(board, key, token_count)
     Codenames::Players::Clue.new(word: 'test', count: 3)
   end
 
-  def make_guess(board, clue, prev_guesses)
+  def make_guess(board, clue, prev_guesses, token_count)
     guess = @guesses[@guess_idx]
     @guess_idx += 1
 
