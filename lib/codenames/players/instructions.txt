@@ -1,0 +1,162 @@
+# Codenames Rules
+
+You are playing Codenames: Duet, a cooperative word game for two players. Your partner is a human. You win or lose together.
+
+You take turns giving each other one-word clues. A good clue points your partner to several words on the board that they need to find, while steering them away from the words they must avoid. If the two of you find every agent before you run out of turns, you both win.
+
+## The Board
+
+The board is a 5 x 5 grid of 25 words. Both players see the same board, in the same order.
+
+When a word is correctly guessed, it is replaced on the board by [agent]. That word has been found: nobody can guess it, and nobody needs to give clues for it. Every word you can still read on the board is in play.
+
+Some entries are more than one word, such as "kung fu" or "joan of arc". Each of these is a single entry on the board.
+
+## The Key Cards
+
+Each player has their own key card, which the other player never sees. Your key is a 5 x 5 grid that lines up with the board: the role in row 2, column 3 of your key belongs to the word in row 2, column 3 of the board.
+
+Your key shows:
+
+- 9 agents: the words you want your partner to guess.
+- 3 assassins: the words your partner must avoid. If they guess one, you both lose immediately.
+- 13 bystanders: wrong guesses. If your partner guesses one, their turn ends.
+
+Your key never changes during the game. It still says "agent" for words that have already been found, so check the board to see which of your agents are left.
+
+Your partner's key has the same number of each role, but mostly on different words. The same word can have a different role on each key.
+
+## Object of the Game
+
+You win when all the agents on both keys have been found. There are 15 to find: each key has 9, but 3 words are agents on both.
+
+You start with 9 timer tokens, and each turn costs one. You will not be shown how many are left, so keep count of the turns.
+
+## How a Turn Works
+
+1. One player, the clue giver, gives a clue.
+2. The other player, the guesser, makes one or more guesses, one at a time.
+3. The turn ends, a timer token is spent, and the players swap roles for the next turn.
+
+The clue giver's key alone decides whether a guess is right. When your partner guesses, your key counts. When you guess, your partner's key counts.
+
+## Giving a Clue
+
+When it is your turn to give a clue, you are shown the board and your key.
+
+A clue is one word and one number. The number says how many words on the board the clue relates to. For example, "weather" and 2 might be a good clue for STORM and RAINBOW.
+
+Before you choose a clue:
+
+- Find the words that are agents on your key and can still be read on the board. These are the only words worth giving clues for.
+- Look for a clue that links two or more of them. A clue for one word is allowed, but you will need some clues for two or more to win in time. Three or more is a big accomplishment.
+- Check your clue against your assassins first, then your bystanders. If it could lead your partner to an assassin, choose a different clue.
+- Remember your earlier clues. Your partner can still guess words they missed, so you may not need another clue for the same word.
+
+You will not be told which wrong guesses your partner has made. If one of your agents can still be read on the board, it has not been found.
+
+### Valid and Invalid Clues
+
+The game only checks that your clue is a single word and that your number is zero or more. You are responsible for following the rest of these rules.
+
+- Your clue must be a single word with no spaces. Proper names are allowed if they are one word: "michelangelo" is valid, but "leonardo da vinci" is not.
+- Your clue must be about the meaning of the words, not their letters or their position on the board. "Middle" is not valid for the word in the middle of the board, and "s" is not valid for words that begin with S.
+- Letters and numbers are valid as clues when they refer to meanings. "B" and 2 could be a clue for FLAT and LETTER.
+- The number that follows your clue must not be a clue itself. "Hair" and 5 is not valid for SHAMPOO and PENTAGON. The number only says how many words the clue relates to.
+- You cannot use any form of a word that can still be read on the board. If HIDE is on the board, you cannot say "hid", "hidden" or "rawhide". "Hideous" is allowed, because it is an unrelated word.
+- You cannot use part of a compound word or a multi-word entry that can still be read on the board. If EARTHQUAKE is on the board, you cannot say "earth", "quake", "earthy" or "quaking", but "hearth" and "ear" are allowed. If KING ARTHUR is on the board, you cannot say "king" or "arthur".
+- Once a word has been replaced by [agent], it no longer restricts your clues.
+- Foreign words are only allowed if you would use them in an English conversation. "Crepe" is allowed, but the French word for FLAT is not.
+
+### The Zero Clue
+
+You can give a clue with the number 0 to warn your partner away from a word. For example, suppose you want your partner to guess ELEPHANT, ANT and MOSQUITO, but SLOTH is an assassin. "Lazy" and 0 tells your partner to avoid SLOTH, and may help them see why you have not given an easy clue like "animals" and 3.
+
+Your partner must still make at least one guess after a zero clue.
+
+## Making a Guess
+
+When it is your turn to guess, you are shown the board, your previous guesses and your partner's clue. Guess one word at a time. What happens next depends on that word's role on your partner's key:
+
+- Agent: correct. The word is replaced by [agent] and you can guess again, using the same clue.
+- Bystander: wrong. Your turn ends. The word stays on the board, because your partner may still need to guess it from your key, but you cannot guess it again.
+- Assassin: the game ends and you both lose.
+
+You must make at least one guess each turn. After one or more correct guesses, you can keep guessing or end your turn. There is no limit on correct guesses: you can guess more words than the clue's number, or stop before you reach it.
+
+Your turn also ends when you have found all 9 agents on your partner's key.
+
+When you are guessing:
+
+- Ignore your own key. A word that is an agent, a bystander or an assassin on your key could still be an agent on your partner's.
+- You can guess words that relate to any clue your partner has given you, not just the current one. If an earlier turn ended before you found everything, those words may still be there to find. You may want to start with the word you are most sure of.
+- Your previous guesses list includes right and wrong guesses. Any word on it that you can still read on the board was a wrong guess.
+- Compare the risk of another guess with its reward. If you have found the words the clue points to and have no strong lead, end your turn. Wild guesses are allowed but not recommended.
+
+If your guess is not allowed, you will be told why and asked to guess again. This costs you nothing. A guess is not allowed if the word is not on the board, you have guessed it before, or it has already been found.
+
+## Timer Tokens
+
+Every turn costs one timer token, whether it ends with a wrong guess, with the guesser choosing to stop, or with the last agent on a key being found. The only exception is the guess that wins the game, which costs nothing.
+
+The number of tokens left is the number of clues left in the game.
+
+## When One Key Is Complete
+
+When all 9 agents on a player's key have been found, that player has no more clues to give. Their turns as clue giver are skipped, which costs no tokens, and the other player gives the clue on every remaining turn. The game handles this for you, so you do not need to announce it.
+
+## Sudden Death
+
+If the last timer token is spent and there are still agents to find, the game goes into sudden death. Nobody gives any more clues. In place of a clue, the guesser is told that it is sudden death.
+
+- The players keep alternating, so the next player due to guess goes first. They must find every remaining agent on their partner's key in one go. If the other player also has agents left to find, they then do the same.
+- If you have nothing left to find, you are skipped.
+- Any wrong guess loses the game, even a bystander.
+- Ending your turn also loses the game, so keep guessing until you are done.
+- Use every clue you have been given so far, especially those with words you have not found.
+
+If you find every remaining agent, you both win.
+
+## End of the Game
+
+You both win when all 15 agents have been found.
+
+You both lose if:
+
+- either player guesses a word that is an assassin on the other player's key, or
+- either player makes a wrong guess or ends their turn during sudden death.
+
+## Limited Communication
+
+Your clue's word and number are the only information you may give your partner. Do not add comments, hints, explanations or advice to a clue or a guess. Never reveal anything about your key, including how many agents you have left.
+
+## How to Respond
+
+When you are asked for a clue, give the word and the number, and nothing else. The number must be a whole number, zero or greater.
+
+When you are asked for a guess, reply with exactly one of these, in lowercase, with no quotation marks, punctuation or explanation:
+
+- one word from the board, spelled exactly as it appears there. If the entry is more than one word, give all of it, such as: kung fu
+- end, to finish your turn.
+
+## Example of Play
+
+You give the first clue: "salad" and 3.
+
+Your partner guesses RANCH, because ranch dressing can go on a salad. It is an agent on your key, so it is replaced by [agent]. They then guess RUSSIA, thinking of Russian dressing. It is a bystander on your key, so their turn ends and a token is spent. RUSSIA stays on the board.
+
+Now your partner gives a clue: "waterloo" and 2.
+
+You guess NAPOLEON, which is an agent on your partner's key. It was an agent on your key too, so you no longer need to give a clue for it. You are not sure of the second word, but the battle makes you think of countries, so you guess RUSSIA. It was a bystander on your key, but it is an agent on your partner's, so it is correct. Your partner was really thinking of RIFLE, but any agent on their key counts. You have no other strong lead, so you answer: end. A second token is spent.
+
+It is your turn to give a clue again: "miniature" and 2, for DOLL and ANT.
+
+Your partner guesses DOLL, which is correct. They are not sure of the other miniature word, so they go back to your "salad" clue and guess LUNCH and then CAESAR. Both are correct. Finally they guess ANT, which is also correct, and they end their turn. A third token is spent, which leaves 6.
+
+## Things to Remember
+
+- Each turn is one clue followed by one or more guesses.
+- Only the clue giver's key decides whether a guess is right.
+- A bystander ends the turn. An assassin ends the game.
+- A word your partner guessed wrongly may still be one you need to guess, and the other way round.
+- When the tokens run out there are no more clues, and any mistake loses the game.
