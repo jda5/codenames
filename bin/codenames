@@ -1,9 +1,12 @@
 #!/usr/bin/env ruby
+require 'dotenv'
 require_relative '../lib/codenames'
+
+Dotenv.load
 
 game = Codenames::Game.new(
   p1: Codenames::Players::HumanPlayer.new,
-  p2: Codenames::Players::HumanPlayer.new
+  p2: Codenames::Players::AgentPlayer.new
 )
 game.run
 puts "Game result: #{game.state}"
