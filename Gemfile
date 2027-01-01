@@ -7,3 +7,5 @@ source "https://rubygems.org"
 gem "rubocop", ">= 1.93", group: :development
 
 gem "minitest", ">= 6.1", group: :development
+
+gem "ruby_llm", ">= 2.3"
