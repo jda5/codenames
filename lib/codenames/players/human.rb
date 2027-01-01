@@ -4,6 +4,7 @@ module Codenames
   module Players
     class HumanPlayer < Player
       def give_clue(board, key)
+        system 'clear'
         puts <<~TEXT
           It's your turn to give a clue.
 
@@ -42,6 +43,7 @@ module Codenames
       end
 
       def make_guess(board, clue, prev_guesses)
+        system 'clear'
         puts <<~TEXT
           It's your turn to guess!
 
@@ -55,13 +57,13 @@ module Codenames
 
           Your clue is:
 
-          '#{clue}
+          #{clue}
 
           Enter your guess. It must be one of the words on the Board, or type 'end' to end your go and take a Timer Token.
         TEXT
 
         loop do
-          guess = gets.chomp.lower
+          guess = gets.chomp.downcase
 
           begin
             validate_guess!(board, guess, prev_guesses)
