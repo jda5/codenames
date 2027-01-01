@@ -2,6 +2,6 @@ module Codenames
   module Role
     AGENT = :agent
     ASSASSIN = :assassin
-    BYSTANDER = :bystanders
+    BYSTANDER = :bystander
   end
 end
