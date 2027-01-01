@@ -22,8 +22,8 @@ module Codenames
 
       private
 
-      def legal_guess?(board, guess, prev_guesses)
-        return true if guess == 'end'
+      def validate_guess!(board, guess, prev_guesses)
+        return if guess == 'end'
 
         raise ArgumentError, "Guess is of type #{guess.class}" unless guess.is_a? String
 
@@ -31,8 +31,6 @@ module Codenames
         raise IllegalMoveError, "'#{guess}' is not a word on the board. Enter another guess." if idx.nil?
         raise IllegalMoveError, 'You have guessed this word before. Enter another guess.' if prev_guesses.include? guess
         raise IllegalMoveError, 'This word is already an agent. Enter another guess.' if board[idx].role == Role::AGENT
-
-        true
       end
     end
   end

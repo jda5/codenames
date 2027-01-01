@@ -17,7 +17,7 @@ class MockPlayer < Codenames::Players::Player
     guess = @guesses[@guess_idx]
     @guess_idx += 1
 
-    legal_guess?(board, guess, prev_guesses)
+    validate_guess!(board, guess, prev_guesses)
 
     guess
   end

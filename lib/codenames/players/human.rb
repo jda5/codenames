@@ -59,7 +59,7 @@ module Codenames
           guess = gets.chomp
 
           begin
-            legal_guess?(board, guess, prev_guesses)
+            validate_guess!(board, guess, prev_guesses)
           rescue IllegalMoveError => e
             puts e
             next
