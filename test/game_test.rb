@@ -29,7 +29,7 @@ class GameTest < Minitest::Test
     # ---------------------------------------- run
 
     # run the game loop
-    @game.loop
+    @game.run
 
     # ---------------------------------------- assert
 
@@ -60,7 +60,7 @@ class GameTest < Minitest::Test
     # ---------------------------------------- run
 
     # run the game loop
-    @game.loop
+    @game.run
 
     # ---------------------------------------- assert
 
@@ -84,7 +84,7 @@ class GameTest < Minitest::Test
     # ---------------------------------------- run
 
     # run the game loop
-    @game.loop
+    @game.run
 
     # ---------------------------------------- assert
 
@@ -114,7 +114,7 @@ class GameTest < Minitest::Test
     # ---------------------------------------- run
 
     # run the game loop
-    @game.loop
+    @game.run
 
     # ---------------------------------------- assert
 
@@ -144,7 +144,7 @@ class GameTest < Minitest::Test
     # ---------------------------------------- run
 
     # run the game loop
-    @game.loop
+    @game.run
 
     # ---------------------------------------- assert
 
@@ -175,7 +175,7 @@ class GameTest < Minitest::Test
     # ---------------------------------------- run
 
     # run the game loop
-    @game.loop
+    @game.run
 
     # ---------------------------------------- assert
 

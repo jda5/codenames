@@ -29,7 +29,7 @@ module Codenames
       @state = GameState::PLAYING
     end
 
-    def loop
+    def run
       p1_turn = true
 
       while @state == GameState::PLAYING
